@@ -1,0 +1,214 @@
+@import "tailwindcss";
+
+:root {
+  /* Surfaces: cool mist, like a freshly printed answer sheet under hall lighting */
+  --bg: #f4f6f4;
+  --surface: #ffffff;
+  --surface-2: #ecf0ed;
+  --surface-3: #e0e7e2;
+  --ink: #0e1f19;
+  --ink-2: #41534b;
+  --ink-3: #7a8a83;
+  --line: #dde5e0;
+  --line-2: #c5d1ca;
+
+  /* Pine: the invigilator's green */
+  --pine-50: #ebf6f0;
+  --pine-100: #d2ecdf;
+  --pine-200: #a6d9c0;
+  --pine-300: #6fc19b;
+  --pine-500: #1a8a61;
+  --pine-600: #116f4d;
+  --pine-700: #0c5a3f;
+  --pine-900: #083a29;
+
+  /* Pencil: HB yellow, used for marks, highlights and attention */
+  --pencil-50: #fff8e6;
+  --pencil-100: #fdedc0;
+  --pencil-300: #f8cf63;
+  --pencil-500: #eda91c;
+  --pencil-700: #a06a08;
+
+  /* Signal: integrity alerts */
+  --signal-50: #fdeeed;
+  --signal-100: #fbdcd9;
+  --signal-500: #d9463e;
+  --signal-700: #a82f29;
+
+  --sky-50: #edf4fd;
+  --sky-100: #d9e7fb;
+  --sky-500: #2f6fd0;
+  --sky-700: #1f4f9c;
+
+  --shadow-soft: 0 1px 0 rgb(14 31 25 / 0.04), 0 2px 10px -4px rgb(14 31 25 / 0.08);
+  --shadow-lift: 0 2px 0 rgb(14 31 25 / 0.03), 0 22px 44px -22px rgb(14 31 25 / 0.28);
+  --shadow-ring: 0 0 0 1px rgb(14 31 25 / 0.06), 0 12px 32px -16px rgb(14 31 25 / 0.2);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-line-2: var(--line-2);
+  --color-pine-50: var(--pine-50);
+  --color-pine-100: var(--pine-100);
+  --color-pine-200: var(--pine-200);
+  --color-pine-300: var(--pine-300);
+  --color-pine-500: var(--pine-500);
+  --color-pine-600: var(--pine-600);
+  --color-pine-700: var(--pine-700);
+  --color-pine-900: var(--pine-900);
+  --color-pencil-50: var(--pencil-50);
+  --color-pencil-100: var(--pencil-100);
+  --color-pencil-300: var(--pencil-300);
+  --color-pencil-500: var(--pencil-500);
+  --color-pencil-700: var(--pencil-700);
+  --color-signal-50: var(--signal-50);
+  --color-signal-100: var(--signal-100);
+  --color-signal-500: var(--signal-500);
+  --color-signal-700: var(--signal-700);
+  --color-sky-50: var(--sky-50);
+  --color-sky-100: var(--sky-100);
+  --color-sky-500: var(--sky-500);
+  --color-sky-700: var(--sky-700);
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: var(--pencil-300);
+    color: var(--ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--pine-500);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  button, [role="button"], a, select, summary, label[for] {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+}
+
+/* ── Sheet textures ─────────────────────────────── */
+
+/* Fine dot grid, as on the back of an OMR sheet */
+.dot-grid {
+  background-image: radial-gradient(circle, rgb(14 31 25 / 0.11) 1px, transparent 1.4px);
+  background-size: 22px 22px;
+}
+
+/* Timing-track marks down an edge, as printed on scannable answer sheets */
+.timing-track {
+  background-image: repeating-linear-gradient(to bottom, var(--ink) 0 7px, transparent 7px 18px);
+}
+
+/* Pencil underline that looks hand-drawn */
+.pencil-mark {
+  background-image: linear-gradient(transparent 62%, var(--pencil-300) 62%, var(--pencil-300) 92%, transparent 92%);
+  padding: 0 0.12em;
+  border-radius: 2px;
+}
+
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface-3);
+  border-radius: 10px;
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.65), transparent);
+  animation: shimmer 1.5s infinite;
+}
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+.fade-x {
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+
+/* ── Keyframes ──────────────────────────────────── */
+@keyframes shimmer { to { transform: translateX(100%); } }
+@keyframes scan-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(var(--scan, 120px)); }
+}
+@keyframes bubble-fill {
+  0%, 18% { transform: scale(0); opacity: 0; }
+  30%, 78% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(0); opacity: 0; }
+}
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgb(26 138 97 / 0.45); }
+  100% { box-shadow: 0 0 0 12px rgb(26 138 97 / 0); }
+}
+@keyframes pulse-ring-signal {
+  0% { box-shadow: 0 0 0 0 rgb(217 70 62 / 0.45); }
+  100% { box-shadow: 0 0 0 12px rgb(217 70 62 / 0); }
+}
+@keyframes marquee { to { transform: translateX(-50%); } }
+@keyframes float-soft {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50% { transform: translateY(-8px) rotate(1deg); }
+}
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes pencil-run {
+  0% { transform: translateX(-6%); }
+  100% { transform: translateX(106%); }
+}
+@keyframes line-grow {
+  0% { transform: scaleX(0); }
+  100% { transform: scaleX(1); }
+}
+@keyframes blink { 50% { opacity: 0.25; } }
+
+.animate-scan { animation: scan-y 2.2s var(--ease-out) infinite; }
+.animate-pulse-ring { animation: pulse-ring 1.6s ease-out infinite; }
+.animate-pulse-ring-signal { animation: pulse-ring-signal 1.2s ease-out infinite; }
+.animate-marquee { animation: marquee 32s linear infinite; }
+.animate-float-soft { animation: float-soft 6s ease-in-out infinite; }
+.animate-draw { stroke-dasharray: var(--len, 300); stroke-dashoffset: var(--len, 300); animation: draw 1.4s var(--ease-out) forwards; }
+.animate-blink { animation: blink 1.1s steps(2, start) infinite; }
+
+/* Lenis smooth scrolling */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
