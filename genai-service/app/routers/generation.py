@@ -15,4 +15,6 @@ async def generate(request: GenerateRequest):
         return await generate_questions(request)
     except Exception as e:
         logger.error("Generation failed: %s", e)
+        if "UNAUTHENTICATED" in str(e) or "API key" in str(e) or "No API key" in str(e):
+            raise HTTPException(status_code=503, detail="The AI provider rejected the API key. Check GEMINI_API_KEY in genai-service/.env.")
         raise HTTPException(status_code=500, detail="Question generation failed. Try again shortly.")

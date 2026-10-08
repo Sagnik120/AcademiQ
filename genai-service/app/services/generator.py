@@ -79,6 +79,7 @@ async def generate_questions(request: GenerateRequest) -> GenerateResponse:
     n_chunks = len(chunks)
     all_questions: list[GeneratedQuestion] = []
     skipped = 0
+    last_error: Exception | None = None
 
     for i, chunk in enumerate(chunks):
         mcq = request.mcq_count // n_chunks + (request.mcq_count % n_chunks if i == n_chunks - 1 else 0)
@@ -101,6 +102,11 @@ async def generate_questions(request: GenerateRequest) -> GenerateResponse:
         except Exception as e:
             logger.error("Generation failed on chunk %d: %s", i, e)
             skipped += 1
+            last_error = e
+
+    # Every chunk failed: report it rather than an empty, successful-looking result
+    if not all_questions and last_error is not None:
+        raise last_error
 
     return GenerateResponse(
         questions=all_questions,
