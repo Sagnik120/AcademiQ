@@ -21,6 +21,17 @@ def _to_uuid(val):
         return val
 
 
+def _service_error(resp) -> str:
+    """Pulls the human-readable reason out of a failed genai-service response."""
+    try:
+        detail = resp.json().get("detail")
+        if isinstance(detail, str) and detail:
+            return detail
+    except Exception:
+        pass
+    return f"AI service failed with status {resp.status_code}"
+
+
 async def process_generation_job(
     job_id: str,
     file_b64: Optional[str],
@@ -57,7 +68,7 @@ async def process_generation_job(
                         if extracted:
                             content_text = extracted
                     else:
-                        raise ValueError(f"PDF extraction failed with status {pdf_resp.status_code}: {pdf_resp.text}")
+                        raise ValueError(_service_error(pdf_resp))
 
                 # Boundary validation: ensure readable content exists
                 if not content_text or len(content_text) < 10:
@@ -75,10 +86,12 @@ async def process_generation_job(
 
                 gen_resp = await client.post(gen_url, json=gen_payload)
                 if gen_resp.status_code != 200:
-                    raise ValueError(f"GenAI generation endpoint failed with status {gen_resp.status_code}: {gen_resp.text}")
+                    raise ValueError(_service_error(gen_resp))
 
                 gen_data = gen_resp.json()
                 questions_list = gen_data.get("questions", [])
+                if not questions_list:
+                    raise ValueError("The AI returned no questions for this material. Try a longer or clearer source.")
 
                 # 3. Save candidate questions into database
                 saved_count = 0
@@ -105,7 +118,7 @@ async def process_generation_job(
             except Exception as e:
                 logger.error("Job %s generation failed: %s", job_id, e)
                 job.status = GenerationStatus.failed
-                job.error_message = str(e)
+                job.error_message = str(e) or "The AI service could not be reached."
                 await db.commit()
 
     if session_override is not None:

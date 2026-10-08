@@ -24,11 +24,11 @@ def format_question(q, options=None, ref=None) -> QuestionResponse:
         question_type=q.question_type if isinstance(q.question_type, str) else q.question_type.value,
         question_text=q.question_text,
         marks=float(q.marks),
-        negative_marks=float(q.negative_marks),
+        negative_marks=float(q.negative_marks or 0),
         explanation=q.explanation,
         difficulty_level=q.difficulty_level,
         tags=q.tags,
-        is_ai_generated=q.is_ai_generated,
+        is_ai_generated=bool(q.is_ai_generated),
         options=[OptionResponse(id=str(o.id), option_text=o.option_text, is_correct=o.is_correct, order_index=o.order_index) for o in options] if options else None,
         reference_answer=ReferenceAnswerResponse(
             id=str(ref.id), question_id=str(ref.question_id),
@@ -41,7 +41,8 @@ def format_question(q, options=None, ref=None) -> QuestionResponse:
 async def create(data: QuestionCreateRequest, current_user: User = Depends(require_educator), db: AsyncSession = Depends(get_db)):
     q = await create_question(data, current_user, db)
     options = await get_options(str(q.id), db)
-    return format_question(q, options)
+    ref = await get_reference_answer(str(q.id), db)
+    return format_question(q, options, ref)
 
 @router.get("/", response_model=List[QuestionResponse])
 async def list_questions(

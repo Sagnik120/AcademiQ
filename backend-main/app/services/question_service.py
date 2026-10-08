@@ -5,6 +5,7 @@ from app.models.question import Question, QuestionOption, ReferenceAnswer, Quest
 from app.models.user import User
 from app.schemas.question import QuestionCreateRequest, QuestionUpdateRequest, ReferenceAnswerCreate
 import uuid
+from app.utils.common import to_uuid
 
 async def create_question(data: QuestionCreateRequest, educator: User, db: AsyncSession):
     # Validate options for mcq/msq
@@ -41,6 +42,14 @@ async def create_question(data: QuestionCreateRequest, educator: User, db: Async
             )
             db.add(option)
 
+    if data.question_type == QuestionType.text and data.reference_answer:
+        db.add(ReferenceAnswer(
+            question_id=question.id,
+            reference_text=data.reference_answer,
+            grading_rubric=data.grading_rubric,
+            max_marks=data.marks
+        ))
+
     await db.commit()
     await db.refresh(question)
     return question
@@ -56,7 +65,7 @@ async def get_my_questions(educator: User, db: AsyncSession, question_type: str 
 
 async def get_question_by_id(question_id: str, db: AsyncSession):
     result = await db.execute(
-        select(Question).where(and_(Question.id == question_id, Question.is_deleted == False))
+        select(Question).where(and_(Question.id == to_uuid(question_id, "Question"), Question.is_deleted == False))
     )
     q = result.scalar_one_or_none()
     if not q:
@@ -65,13 +74,13 @@ async def get_question_by_id(question_id: str, db: AsyncSession):
 
 async def get_options(question_id: str, db: AsyncSession):
     result = await db.execute(
-        select(QuestionOption).where(QuestionOption.question_id == question_id).order_by(QuestionOption.order_index)
+        select(QuestionOption).where(QuestionOption.question_id == to_uuid(question_id, "Question")).order_by(QuestionOption.order_index)
     )
     return result.scalars().all()
 
 async def get_reference_answer(question_id: str, db: AsyncSession):
     result = await db.execute(
-        select(ReferenceAnswer).where(ReferenceAnswer.question_id == question_id)
+        select(ReferenceAnswer).where(ReferenceAnswer.question_id == to_uuid(question_id, "Question"))
     )
     return result.scalar_one_or_none()
 
@@ -106,7 +115,7 @@ async def upsert_reference_answer(question_id: str, data: ReferenceAnswerCreate,
     q = await get_question_by_id(question_id, db)
     if str(q.educator_id) != str(educator.id):
         raise HTTPException(status_code=403, detail="Not your question")
-    if q.question_type != "text":
+    if (q.question_type.value if hasattr(q.question_type, "value") else q.question_type) != "text":
         raise HTTPException(status_code=400, detail="Reference answers are only for text questions")
 
     existing = await get_reference_answer(question_id, db)

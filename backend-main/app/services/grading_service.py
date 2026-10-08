@@ -143,24 +143,35 @@ async def grade_attempt_text_responses(attempt_id: str, session_override: Option
                 await _grade_single_response(resp, client, db)
 
         # 4. Recalculate total score for the attempt
-        all_res = await db.execute(select(AttemptResponse).where(AttemptResponse.attempt_id == att_uuid))
-        all_responses = all_res.scalars().all()
-
-        total_marks = 0.0
-        for r in all_responses:
-            if r.marks_obtained is not None:
-                total_marks += float(r.marks_obtained)
-
-        attempt.total_marks_obtained = max(0.0, total_marks)
-
-        if exam and exam.total_marks and float(exam.total_marks) > 0:
-            attempt.percentage = round((max(0.0, total_marks) / float(exam.total_marks)) * 100, 2)
-
-        if exam and exam.passing_marks:
-            attempt.is_passed = total_marks >= float(exam.passing_marks)
+        still_pending = False
+        if exam:
+            from app.services.exam_service import recalculate_attempt
+            still_pending = await recalculate_attempt(attempt, exam, db)
 
         await db.commit()
-        logger.info("Successfully finished GenAI grading for attempt %s: Total marks %.2f", attempt_id, attempt.total_marks_obtained)
+
+        if exam and still_pending:
+            from app.services.notification_service import create_notification
+            await create_notification(
+                user_id=exam.educator_id,
+                title="Written answers need your marking",
+                message=f"The AI examiner could not grade an attempt on \"{exam.title}\". Mark it by hand or retry.",
+                notification_type="system",
+                db=db,
+                action_url=f"/teach/exams/{exam.id}/attempts/{attempt.id}"
+            )
+
+        if exam and not still_pending:
+            from app.services.notification_service import create_notification
+            await create_notification(
+                user_id=attempt.learner_id,
+                title="Your answers have been graded",
+                message=f"Written answers for \"{exam.title}\" are graded. Your result is ready.",
+                notification_type="exam_graded",
+                db=db,
+                action_url=f"/learn/results/{attempt.id}"
+            )
+        logger.info("Finished GenAI grading for attempt %s: Total marks %.2f", attempt_id, float(attempt.total_marks_obtained or 0))
 
     if session_override is not None:
         await _execute(session_override)
