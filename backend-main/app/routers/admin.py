@@ -2,7 +2,7 @@ import uuid
 import logging
 from typing import Optional, List
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from sqlalchemy import select, func, and_, desc
+from sqlalchemy import select, func, and_, or_, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
@@ -36,6 +36,7 @@ def _to_uuid(val):
 async def list_users(
     role: Optional[str] = Query(None),
     is_active: Optional[bool] = Query(None),
+    q: Optional[str] = Query(None, description="Search by name or email"),
     page: int = Query(1, ge=1),
     limit: int = Query(20, ge=1, le=100),
     current_user: User = Depends(require_admin),
@@ -50,6 +51,12 @@ async def list_users(
         filters.append(User.role == role)
     if is_active is not None:
         filters.append(User.is_active == is_active)
+    if q and q.strip():
+        like = f"%{q.strip().lower()}%"
+        filters.append(or_(
+            func.lower(User.email).like(like),
+            func.lower(User.first_name + " " + User.last_name).like(like)
+        ))
 
     if filters:
         query = query.where(and_(*filters))
@@ -72,8 +79,10 @@ async def list_users(
                 role=u.role.value if hasattr(u.role, "value") else str(u.role),
                 first_name=u.first_name,
                 last_name=u.last_name,
-                is_active=u.is_active,
-                is_email_verified=u.is_email_verified,
+                is_active=bool(u.is_active),
+                is_email_verified=bool(u.is_email_verified),
+                avatar_url=u.avatar_url,
+                last_login_at=u.last_login_at,
                 created_at=u.created_at
             )
             for u in users
@@ -98,6 +107,9 @@ async def update_user_status(
     target_user = result.scalar_one_or_none()
     if not target_user:
         raise HTTPException(status_code=404, detail="User not found")
+
+    if target_user.id == current_user.id:
+        raise HTTPException(status_code=400, detail="You cannot deactivate your own account")
 
     old_status = target_user.is_active
     target_user.is_active = payload.is_active
@@ -127,7 +139,9 @@ async def update_user_status(
         first_name=target_user.first_name,
         last_name=target_user.last_name,
         is_active=target_user.is_active,
-        is_email_verified=target_user.is_email_verified,
+        is_email_verified=bool(target_user.is_email_verified),
+        avatar_url=target_user.avatar_url,
+        last_login_at=target_user.last_login_at,
         created_at=target_user.created_at
     )
 

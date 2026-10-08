@@ -8,6 +8,12 @@ from app.services.storage_service import upload_file_bytes
 
 router = APIRouter()
 
+MAX_UPLOAD_BYTES = 200 * 1024 * 1024
+ALLOWED_EXTENSIONS = {
+    "pdf", "png", "jpg", "jpeg", "webp", "gif", "mp4", "webm", "mov",
+    "mp3", "wav", "txt", "md", "doc", "docx", "ppt", "pptx", "xls", "xlsx", "csv", "zip"
+}
+
 class UploadResponse(BaseModel):
     url: str
     public_id: str
@@ -31,9 +37,14 @@ async def upload_asset(
     ext = file.filename.split(".")[-1] if "." in file.filename else ""
     safe_name = f"{uuid.uuid4()}.{ext}" if ext else str(uuid.uuid4())
 
+    if ext.lower() not in ALLOWED_EXTENSIONS:
+        raise HTTPException(status_code=400, detail="This file type is not allowed")
+
     contents = await file.read()
     if len(contents) == 0:
         raise HTTPException(status_code=400, detail="Uploaded file is empty")
+    if len(contents) > MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=413, detail="File is larger than 200 MB")
 
     result = upload_file_bytes(
         file_bytes=contents,

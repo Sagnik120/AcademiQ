@@ -1,4 +1,5 @@
 import os
+import re
 import logging
 from typing import Optional
 from app.config import settings
@@ -23,6 +24,32 @@ except Exception as e:
     logger.warning("Cloudinary initialization failed: %s. Using local disk fallback.", e)
 
 
+def _safe_folder(folder: str) -> str:
+    """Keeps uploads inside uploads/: no absolute paths, no parent-directory hops."""
+    parts = [re.sub(r"[^A-Za-z0-9_-]", "", part) for part in (folder or "").replace("\\", "/").split("/")]
+    return "/".join(p for p in parts if p) or "general"
+
+
+def read_file_bytes(url: str) -> Optional[bytes]:
+    """Loads a previously stored asset, whether it lives on local disk or a remote URL."""
+    if not url:
+        return None
+    try:
+        if url.startswith("/uploads/"):
+            local_path = os.path.normpath(os.path.join(os.getcwd(), url.lstrip("/")))
+            if not local_path.startswith(os.path.join(os.getcwd(), "uploads")):
+                return None
+            with open(local_path, "rb") as f:
+                return f.read()
+        if url.startswith("http"):
+            import httpx
+            resp = httpx.get(url, timeout=15.0)
+            return resp.content if resp.status_code == 200 else None
+    except Exception as e:
+        logger.error("Could not read stored file %s: %s", url, e)
+    return None
+
+
 def upload_file_bytes(
     file_bytes: bytes,
     filename: str,
@@ -33,6 +60,8 @@ def upload_file_bytes(
     Uploads raw file bytes to Cloudinary or falls back to local uploads/ directory.
     Returns: { url, public_id, size, filename }
     """
+    folder = _safe_folder(folder)
+    filename = os.path.basename(filename)
     if _cloudinary_ready:
         try:
             import cloudinary.uploader
@@ -79,7 +108,9 @@ def delete_file(public_id: str, resource_type: str = "image") -> bool:
             logger.error("Cloudinary destroy failed: %s", e)
 
     # Local Disk Fallback
-    local_path = os.path.join(os.getcwd(), "uploads", public_id)
+    local_path = os.path.normpath(os.path.join(os.getcwd(), "uploads", public_id))
+    if not local_path.startswith(os.path.join(os.getcwd(), "uploads")):
+        return False
     if os.path.exists(local_path):
         try:
             os.remove(local_path)

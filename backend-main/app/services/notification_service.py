@@ -1,5 +1,6 @@
 import uuid
 import logging
+from typing import Optional
 from sqlalchemy import select, and_, func, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.notification import Notification, NotificationType
@@ -20,7 +21,8 @@ async def create_notification(
     title: str,
     message: str,
     notification_type: str = "system",
-    db: Optional[AsyncSession] = None
+    db: Optional[AsyncSession] = None,
+    action_url: Optional[str] = None
 ) -> Optional[Notification]:
     """
     Creates and commits a new notification for the specified user.
@@ -41,6 +43,7 @@ async def create_notification(
             title=title,
             message=message,
             notification_type=n_type,
+            action_url=action_url,
             is_read=False
         )
         db.add(notif)

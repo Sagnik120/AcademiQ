@@ -58,6 +58,7 @@ async def get_notifications(
                 message=n.message,
                 notification_type=n.notification_type.value if hasattr(n.notification_type, "value") else str(n.notification_type),
                 is_read=n.is_read,
+                action_url=n.action_url,
                 created_at=n.created_at
             )
             for n in notifications
@@ -94,6 +95,7 @@ async def mark_notification_read(
         message=notif.message,
         notification_type=notif.notification_type.value if hasattr(notif.notification_type, "value") else str(notif.notification_type),
         is_read=notif.is_read,
+        action_url=notif.action_url,
         created_at=notif.created_at
     )
 
