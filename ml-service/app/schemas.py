@@ -15,3 +15,23 @@ class FrameAnalysisResponse(BaseModel):
     yaw: Optional[float] = None
     pitch: Optional[float] = None
     roll: Optional[float] = None
+
+
+class FaceCheckRequest(BaseModel):
+    image_base64: str
+
+class FaceCheckResponse(BaseModel):
+    usable: bool
+    face_count: int
+    message: Optional[str] = None
+
+class IdentityVerifyRequest(BaseModel):
+    reference_base64: str
+    live_base64: str
+
+class IdentityVerifyResponse(BaseModel):
+    status: str  # verified | mismatch | rejected | reference_invalid | unavailable
+    match: bool
+    score: Optional[float] = None
+    face_count: int = 0
+    message: Optional[str] = None

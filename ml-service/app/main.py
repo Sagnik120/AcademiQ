@@ -5,10 +5,15 @@ import time
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.schemas import FrameRequest, FrameAnalysisResponse
+from app.schemas import (
+    FrameRequest, FrameAnalysisResponse,
+    FaceCheckRequest, FaceCheckResponse,
+    IdentityVerifyRequest, IdentityVerifyResponse
+)
 from app.services.face_detector import detect_faces
 from app.services.pose_estimator import estimate_pose
 from app.services.alert_classifier import get_alert_for_frame
+from app.services import identity_verifier
 
 app = FastAPI(title="AcademiQ ML Proctoring Service", version="1.0.0")
 
@@ -23,6 +28,40 @@ app.add_middleware(
 @app.get("/health")
 def health_check():
     return {"status": "ok"}
+
+def _decode_image(b64_str: str) -> np.ndarray:
+    # Strip data URL prefix if present (e.g., "data:image/jpeg;base64,")
+    if "," in b64_str:
+        b64_str = b64_str.split(",")[1]
+    np_arr = np.frombuffer(base64.b64decode(b64_str), np.uint8)
+    img_bgr = cv2.imdecode(np_arr, cv2.IMREAD_COLOR)
+    if img_bgr is None:
+        raise ValueError("Invalid image format")
+    return img_bgr
+
+@app.post("/check-face", response_model=FaceCheckResponse)
+async def check_face(request: FaceCheckRequest):
+    """Checks that a photo holds exactly one clear face, so it can serve as an ID reference."""
+    try:
+        img = _decode_image(request.image_base64)
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Face check failed: {str(e)}")
+    count, _, problem = identity_verifier.analyze_face(img)
+    if problem == "models_unavailable":
+        # Fall back to the Haar detector used for proctoring frames
+        count, _ = detect_faces(img)
+        problem = None if count == 1 else ("No face found." if count == 0 else "More than one face found.")
+    return FaceCheckResponse(usable=problem is None, face_count=count, message=problem)
+
+@app.post("/verify-identity", response_model=IdentityVerifyResponse)
+async def verify_identity(request: IdentityVerifyRequest):
+    """Compares the candidate's live check-in photo with the reference photo on file."""
+    try:
+        reference = _decode_image(request.reference_base64)
+        live = _decode_image(request.live_base64)
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Identity verification failed: {str(e)}")
+    return IdentityVerifyResponse(**identity_verifier.compare(reference, live))
 
 @app.post("/analyze-frame", response_model=FrameAnalysisResponse)
 async def analyze_frame(request: FrameRequest):
