@@ -70,6 +70,10 @@ class ExamResponse(BaseModel):
     is_proctored: bool
     scheduled_start: Optional[datetime] = None
     scheduled_end: Optional[datetime] = None
+    instructions: Optional[str] = None
+    course_title: Optional[str] = None
+    question_count: int = 0
+    attempt_count: int = 0
 
 # ── Exam Questions ────────────────────────────────
 class AddQuestionRequest(BaseModel):
@@ -83,6 +87,10 @@ class ExamQuestionResponse(BaseModel):
     question_id: str
     order_index: int
     marks_override: Optional[float] = None
+    question_text: Optional[str] = None
+    question_type: Optional[str] = None
+    marks: Optional[float] = None
+    difficulty_level: Optional[int] = None
 
 # ── Attempt ───────────────────────────────────────
 class QuestionForAttempt(BaseModel):
@@ -100,6 +108,23 @@ class AttemptStartResponse(BaseModel):
     duration_minutes: int
     started_at: datetime
     questions: List[QuestionForAttempt]
+    exam_title: Optional[str] = None
+    is_proctored: bool = False
+    remaining_seconds: Optional[int] = None
+    status: str = "in_progress"
+    saved_responses: List[dict] = []
+    identity_status: Optional[str] = None
+
+class StartAttemptRequest(BaseModel):
+    identity_token: Optional[str] = None
+
+class OverrideMarksRequest(BaseModel):
+    marks: float
+    reason: Optional[str] = None
+
+class ReviewFlagRequest(BaseModel):
+    is_flagged: bool
+    notes: Optional[str] = None
 
 class SubmitResponseRequest(BaseModel):
     question_id: str
@@ -117,6 +142,16 @@ class AttemptResultResponse(BaseModel):
     is_passed: Optional[bool] = None
     time_taken_seconds: Optional[int] = None
     responses: Optional[List[dict]] = None
+    exam_title: Optional[str] = None
+    total_marks: Optional[float] = None
+    passing_marks: Optional[float] = None
+    submitted_at: Optional[datetime] = None
+    attempt_number: Optional[int] = None
+    final_trust_score: Optional[float] = None
+    is_flagged: bool = False
+    is_proctored: bool = False
+    grading_pending: bool = False
+    results_released: bool = True
 
 class MessageResponse(BaseModel):
     message: str

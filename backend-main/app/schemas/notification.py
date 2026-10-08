@@ -9,6 +9,7 @@ class NotificationResponse(BaseModel):
     message: str
     notification_type: str
     is_read: bool
+    action_url: Optional[str] = None
     created_at: datetime
 
 class NotificationListResponse(BaseModel):

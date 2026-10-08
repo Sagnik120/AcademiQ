@@ -20,6 +20,10 @@ class User(Base):
     first_name = Column(String(100), nullable=False)
     last_name = Column(String(100), nullable=False)
     avatar_url = Column(Text, nullable=True)
+    # Reference face photo captured at enrolment; compared with the live check-in photo before proctored exams
+    id_photo_url = Column(Text, nullable=True)
+    bio = Column(Text, nullable=True)
+    institution = Column(String(255), nullable=True)
     is_active = Column(Boolean, default=True)
     is_email_verified = Column(Boolean, default=False)
     email_verification_token = Column(String(255), nullable=True)

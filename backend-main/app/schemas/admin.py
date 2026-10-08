@@ -13,7 +13,9 @@ class UserAdminResponse(BaseModel):
     last_name: str
     is_active: bool
     is_email_verified: bool
-    created_at: datetime
+    avatar_url: Optional[str] = None
+    last_login_at: Optional[datetime] = None
+    created_at: Optional[datetime] = None
 
 class AdminUsersListResponse(BaseModel):
     users: List[UserAdminResponse]

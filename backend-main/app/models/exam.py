@@ -79,6 +79,10 @@ class ExamAttempt(Base):
     final_trust_score = Column(Numeric(5, 2), nullable=True)
     is_flagged = Column(Boolean, default=False)
     proctor_notes = Column(Text, nullable=True)
+    # Pre-exam identity check: verified | mismatch | enrolled | unavailable
+    identity_status = Column(String(30), nullable=True)
+    identity_photo_url = Column(Text, nullable=True)
+    identity_match_score = Column(Numeric(5, 4), nullable=True)
     created_at = Column(TIMESTAMP(timezone=True), server_default=func.now())
     updated_at = Column(TIMESTAMP(timezone=True), server_default=func.now())
 

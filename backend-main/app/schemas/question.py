@@ -30,6 +30,8 @@ class QuestionCreateRequest(BaseModel):
     tags: Optional[List[str]] = None
     course_id: Optional[str] = None
     options: Optional[List[OptionCreate]] = None  # for mcq/msq
+    reference_answer: Optional[str] = None  # for text
+    grading_rubric: Optional[str] = None
 
     @field_validator("question_text")
     @classmethod

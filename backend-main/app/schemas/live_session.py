@@ -11,6 +11,8 @@ class LiveSessionResponse(BaseModel):
     id: str
     course_id: Optional[str] = None
     host_educator_id: str
+    host_name: Optional[str] = None
+    course_title: Optional[str] = None
     title: str
     room_id: str
     scheduled_at: Optional[datetime] = None

@@ -47,3 +47,24 @@ async def require_admin(current_user: User = Depends(get_current_user)) -> User:
     if current_user.role.value != "admin":
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required")
     return current_user
+
+optional_bearer = HTTPBearer(auto_error=False)
+
+async def get_optional_user(
+    credentials: HTTPAuthorizationCredentials = Depends(optional_bearer),
+    db: AsyncSession = Depends(get_db)
+):
+    """Resolves the caller if a valid token is present; public routes use this to personalise."""
+    if not credentials:
+        return None
+    payload = decode_token(credentials.credentials)
+    if not payload or payload.get("type") != "access":
+        return None
+    try:
+        result = await db.execute(select(User).where(User.id == payload.get("sub")))
+    except Exception:
+        return None
+    user = result.scalar_one_or_none()
+    if not user or not user.is_active or user.is_deleted:
+        return None
+    return user

@@ -43,6 +43,7 @@ class CourseUpdateRequest(BaseModel):
     category_id: Optional[str] = None
     is_paid: Optional[bool] = None
     price: Optional[float] = None
+    thumbnail_url: Optional[str] = None
 
 class CourseResponse(BaseModel):
     id: str
@@ -57,6 +58,10 @@ class CourseResponse(BaseModel):
     currency: str
     total_enrollments: int
     category_id: Optional[str] = None
+    educator_name: Optional[str] = None
+    educator_avatar_url: Optional[str] = None
+    is_enrolled: Optional[bool] = None
+    lesson_count: int = 0
     class Config:
         from_attributes = True
 

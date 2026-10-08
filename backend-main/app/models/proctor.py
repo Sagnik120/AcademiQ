@@ -19,6 +19,9 @@ class AlertType(str, enum.Enum):
     absent_extended = "absent_extended"
     multiple_face = "multiple_face"
     tab_switch = "tab_switch"
+    fullscreen_exit = "fullscreen_exit"
+    copy_paste = "copy_paste"
+    identity_mismatch = "identity_mismatch"
 
 class ProctorSession(Base):
     __tablename__ = "proctor_sessions"
@@ -40,7 +43,7 @@ class ProctorAlert(Base):
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     session_id = Column(UUID(as_uuid=True), ForeignKey("proctor_sessions.id", ondelete="CASCADE"), nullable=True)
     attempt_id = Column(UUID(as_uuid=True), ForeignKey("exam_attempts.id", ondelete="CASCADE"), nullable=False)
-    alert_type = Column(PgEnum(AlertType, name="alert_type", create_type=False), nullable=False)
+    alert_type = Column(String(40), nullable=False)
     severity = Column(PgEnum(AlertSeverity, name="alert_severity", create_type=False), nullable=False)
     confidence = Column(Numeric(4, 3), nullable=True, default=1.0)
     trust_deduction = Column(Numeric(5, 2), default=0.00, nullable=False)
