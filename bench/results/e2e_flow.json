@@ -1,0 +1,322 @@
+{
+  "generated_at": "2026-12-28 01:11:34",
+  "environment": {
+    "machine": "arm64",
+    "processor": "arm",
+    "os": "Darwin 27.2.0",
+    "cpu_count": 10,
+    "python": "3.12.16",
+    "opencv": "5.1.0",
+    "onnxruntime": "1.32.0",
+    "execution_provider": "CPUExecutionProvider"
+  },
+  "api": "http://127.0.0.1:58000/api/v1",
+  "checks_passed": 29,
+  "checks_total": 30,
+  "unexpected_failures": 0,
+  "checks": [
+    {
+      "name": "S1.0 identity check enrols Face ID",
+      "passed": true,
+      "known_issue": false,
+      "detail": "enrolled"
+    },
+    {
+      "name": "S1.0 submit succeeds with GenAI offline",
+      "passed": true,
+      "known_issue": false,
+      "detail": "status=submitted"
+    },
+    {
+      "name": "S1.0 result readable",
+      "passed": true,
+      "known_issue": false,
+      "detail": ""
+    },
+    {
+      "name": "S1.1 identity check enrols Face ID",
+      "passed": true,
+      "known_issue": false,
+      "detail": "enrolled"
+    },
+    {
+      "name": "S1.1 submit succeeds with GenAI offline",
+      "passed": true,
+      "known_issue": false,
+      "detail": "status=submitted"
+    },
+    {
+      "name": "S1.1 result readable",
+      "passed": true,
+      "known_issue": false,
+      "detail": ""
+    },
+    {
+      "name": "S1.2 identity check enrols Face ID",
+      "passed": true,
+      "known_issue": false,
+      "detail": "enrolled"
+    },
+    {
+      "name": "S1.2 submit succeeds with GenAI offline",
+      "passed": true,
+      "known_issue": false,
+      "detail": "status=submitted"
+    },
+    {
+      "name": "S1.2 result readable",
+      "passed": true,
+      "known_issue": false,
+      "detail": ""
+    },
+    {
+      "name": "S1.3 identity check enrols Face ID",
+      "passed": true,
+      "known_issue": false,
+      "detail": "enrolled"
+    },
+    {
+      "name": "S1.3 submit succeeds with GenAI offline",
+      "passed": true,
+      "known_issue": false,
+      "detail": "status=submitted"
+    },
+    {
+      "name": "S1.3 result readable",
+      "passed": true,
+      "known_issue": false,
+      "detail": ""
+    },
+    {
+      "name": "S1.4 identity check enrols Face ID",
+      "passed": true,
+      "known_issue": false,
+      "detail": "enrolled"
+    },
+    {
+      "name": "S1.4 submit succeeds with GenAI offline",
+      "passed": true,
+      "known_issue": false,
+      "detail": "status=submitted"
+    },
+    {
+      "name": "S1.4 result readable",
+      "passed": true,
+      "known_issue": false,
+      "detail": ""
+    },
+    {
+      "name": "S1 GenAI offline -> written answers left for hand-marking, educator told",
+      "passed": true,
+      "known_issue": false,
+      "detail": ""
+    },
+    {
+      "name": "S1 honest candidates stay above flag threshold (60)",
+      "passed": true,
+      "known_issue": false,
+      "detail": "trust=[100.0, 100.0, 100.0, 100.0, 100.0]"
+    },
+    {
+      "name": "S2 two faces raise multiple_face alerts",
+      "passed": true,
+      "known_issue": false,
+      "detail": "[('multiple_face', 90.0), ('multiple_face', 80.0), ('multiple_face', 70.0), ('multiple_face', 60.0), ('multiple_face', 50.0)]"
+    },
+    {
+      "name": "S2 repeated tab_switch within 3 s is deduplicated",
+      "passed": true,
+      "known_issue": false,
+      "detail": "45.0 -> 45.0"
+    },
+    {
+      "name": "S2 attempt flagged once trust < 60",
+      "passed": true,
+      "known_issue": false,
+      "detail": "trust=45.0"
+    },
+    {
+      "name": "S2 educator notified of flagged attempt",
+      "passed": true,
+      "known_issue": false,
+      "detail": ""
+    },
+    {
+      "name": "S4 same person, different photo -> verified",
+      "passed": true,
+      "known_issue": false,
+      "detail": "score=0.6149"
+    },
+    {
+      "name": "S3 different person -> mismatch",
+      "passed": true,
+      "known_issue": false,
+      "detail": "score=-0.0017"
+    },
+    {
+      "name": "S3 impostor attempt starts flagged",
+      "passed": true,
+      "known_issue": false,
+      "detail": "identity_status=mismatch"
+    },
+    {
+      "name": "S5 concurrent starts never open two papers",
+      "passed": false,
+      "known_issue": true,
+      "detail": "10/10 trials opened duplicates, 38 extra attempts"
+    },
+    {
+      "name": "S6 no token -> 401",
+      "passed": true,
+      "known_issue": false,
+      "detail": ""
+    },
+    {
+      "name": "S6 learner on educator route -> 403",
+      "passed": true,
+      "known_issue": false,
+      "detail": ""
+    },
+    {
+      "name": "S6 learner on another learner's attempt -> 403/404",
+      "passed": true,
+      "known_issue": false,
+      "detail": "404"
+    },
+    {
+      "name": "S7 garbage frame -> no 5xx, score unchanged",
+      "passed": true,
+      "known_issue": false,
+      "detail": "status=200"
+    },
+    {
+      "name": "S8 educator sees attempts with trust scores",
+      "passed": true,
+      "known_issue": false,
+      "detail": "329 attempts"
+    }
+  ],
+  "step_latency_ms": {
+    "register": {
+      "n": 18,
+      "p50_ms": 186.0,
+      "p95_ms": 192.4
+    },
+    "login": {
+      "n": 18,
+      "p50_ms": 173.4,
+      "p95_ms": 191.9
+    },
+    "list_courses": {
+      "n": 17,
+      "p50_ms": 1.9,
+      "p95_ms": 4.8
+    },
+    "enrol": {
+      "n": 17,
+      "p50_ms": 2.2,
+      "p95_ms": 4.1
+    },
+    "list_exams": {
+      "n": 17,
+      "p50_ms": 1.9,
+      "p95_ms": 3.7
+    },
+    "identity_check": {
+      "n": 19,
+      "p50_ms": 15.5,
+      "p95_ms": 38.5
+    },
+    "start_attempt": {
+      "n": 7,
+      "p50_ms": 3.9,
+      "p95_ms": 8.0
+    },
+    "proctor_start": {
+      "n": 5,
+      "p50_ms": 2.7,
+      "p95_ms": 6.3
+    },
+    "proctor_frame": {
+      "n": 65,
+      "p50_ms": 15.4,
+      "p95_ms": 18.5
+    },
+    "save_answer": {
+      "n": 25,
+      "p50_ms": 2.4,
+      "p95_ms": 7.5
+    },
+    "submit": {
+      "n": 5,
+      "p50_ms": 4.7,
+      "p95_ms": 6.7
+    },
+    "proctor_end": {
+      "n": 5,
+      "p50_ms": 6.2,
+      "p95_ms": 14.0
+    },
+    "get_result": {
+      "n": 5,
+      "p50_ms": 2.6,
+      "p95_ms": 7.5
+    },
+    "proctor_event": {
+      "n": 2,
+      "p50_ms": 1.9,
+      "p95_ms": 2.4
+    },
+    "educator_attempts": {
+      "n": 1,
+      "p50_ms": 246.5,
+      "p95_ms": 246.5
+    }
+  },
+  "scenario_data": {
+    "honest_final_trust_scores": [
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0
+    ],
+    "cheating_trust_trail": [
+      [
+        "multiple_face",
+        90.0
+      ],
+      [
+        "multiple_face",
+        80.0
+      ],
+      [
+        "multiple_face",
+        70.0
+      ],
+      [
+        "multiple_face",
+        60.0
+      ],
+      [
+        "multiple_face",
+        50.0
+      ],
+      [
+        "tab_switch",
+        45.0
+      ]
+    ],
+    "identity_scores": {
+      "enrol": "enrolled",
+      "same_person": 0.6149,
+      "impostor": -0.0017
+    },
+    "double_start_race": {
+      "trials": 10,
+      "concurrency": 5,
+      "trials_with_duplicates": 10,
+      "extra_attempts": 38
+    }
+  }
+}

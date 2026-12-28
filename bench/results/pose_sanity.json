@@ -1,0 +1,57 @@
+{
+  "generated_at": "2026-12-28 00:51:21",
+  "environment": {
+    "machine": "arm64",
+    "processor": "arm",
+    "os": "Darwin 27.2.0",
+    "cpu_count": 10,
+    "python": "3.12.16",
+    "opencv": "5.1.0",
+    "onnxruntime": "1.32.0",
+    "execution_provider": "CPUExecutionProvider"
+  },
+  "dataset": "LFW test-pair images, centre crop, on a 640x480 canvas",
+  "faces_evaluated": 1887,
+  "as_deployed": {
+    "yaw_deg": {
+      "median_abs": 0.18,
+      "p95_abs": 0.52,
+      "max_abs": 0.99
+    },
+    "pitch_deg": {
+      "median": -0.18,
+      "p05": -0.5
+    },
+    "alert_rate_on_frontal_faces": {
+      "any_pose_alert": 0.0,
+      "head_turn_mild": 0.0,
+      "head_turn_severe": 0.0,
+      "head_down": 0.0
+    },
+    "mirror_consistency": {
+      "faces_with_abs_yaw_gt_5deg": 0
+    }
+  },
+  "outputs_as_radians": {
+    "yaw_deg": {
+      "median_abs": 10.06,
+      "p95_abs": 29.95,
+      "max_abs": 56.72
+    },
+    "pitch_deg": {
+      "median": -10.21,
+      "p05": -28.65
+    },
+    "alert_rate_on_frontal_faces": {
+      "any_pose_alert": 0.4557,
+      "head_turn_mild": 0.284,
+      "head_turn_severe": 0.0493,
+      "head_down": 0.1224
+    },
+    "mirror_consistency": {
+      "faces_with_abs_yaw_gt_5deg": 1372,
+      "yaw_sign_flips_correctly": 0.7777,
+      "mean_abs_yaw_plus_flipped_yaw_deg": 10.76
+    }
+  }
+}

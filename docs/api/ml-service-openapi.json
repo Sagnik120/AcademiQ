@@ -1,0 +1,404 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "AcademiQ ML Proctoring Service",
+  "version": "1.0.0"
+ },
+ "paths": {
+  "/health": {
+   "get": {
+    "summary": "Health Check",
+    "operationId": "health_check_health_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/check-face": {
+   "post": {
+    "summary": "Check Face",
+    "description": "Checks that a photo holds exactly one clear face, so it can serve as an ID reference.",
+    "operationId": "check_face_check_face_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FaceCheckRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FaceCheckResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/verify-identity": {
+   "post": {
+    "summary": "Verify Identity",
+    "description": "Compares the candidate's live check-in photo with the reference photo on file.",
+    "operationId": "verify_identity_verify_identity_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/IdentityVerifyRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/IdentityVerifyResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/analyze-frame": {
+   "post": {
+    "summary": "Analyze Frame",
+    "operationId": "analyze_frame_analyze_frame_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FrameRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FrameAnalysisResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "FaceCheckRequest": {
+    "properties": {
+     "image_base64": {
+      "type": "string",
+      "title": "Image Base64"
+     }
+    },
+    "type": "object",
+    "required": [
+     "image_base64"
+    ],
+    "title": "FaceCheckRequest"
+   },
+   "FaceCheckResponse": {
+    "properties": {
+     "usable": {
+      "type": "boolean",
+      "title": "Usable"
+     },
+     "face_count": {
+      "type": "integer",
+      "title": "Face Count"
+     },
+     "message": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Message"
+     }
+    },
+    "type": "object",
+    "required": [
+     "usable",
+     "face_count"
+    ],
+    "title": "FaceCheckResponse"
+   },
+   "FrameAnalysisResponse": {
+    "properties": {
+     "face_detected": {
+      "type": "boolean",
+      "title": "Face Detected"
+     },
+     "face_count": {
+      "type": "integer",
+      "title": "Face Count"
+     },
+     "alert_type": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Alert Type"
+     },
+     "severity": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Severity"
+     },
+     "confidence": {
+      "type": "number",
+      "title": "Confidence"
+     },
+     "yaw": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Yaw"
+     },
+     "pitch": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pitch"
+     },
+     "roll": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Roll"
+     }
+    },
+    "type": "object",
+    "required": [
+     "face_detected",
+     "face_count",
+     "confidence"
+    ],
+    "title": "FrameAnalysisResponse"
+   },
+   "FrameRequest": {
+    "properties": {
+     "attempt_id": {
+      "type": "string",
+      "title": "Attempt Id"
+     },
+     "frame_base64": {
+      "type": "string",
+      "title": "Frame Base64"
+     },
+     "timestamp": {
+      "type": "number",
+      "title": "Timestamp"
+     }
+    },
+    "type": "object",
+    "required": [
+     "attempt_id",
+     "frame_base64",
+     "timestamp"
+    ],
+    "title": "FrameRequest"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "type": "array",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "title": "HTTPValidationError"
+   },
+   "IdentityVerifyRequest": {
+    "properties": {
+     "reference_base64": {
+      "type": "string",
+      "title": "Reference Base64"
+     },
+     "live_base64": {
+      "type": "string",
+      "title": "Live Base64"
+     }
+    },
+    "type": "object",
+    "required": [
+     "reference_base64",
+     "live_base64"
+    ],
+    "title": "IdentityVerifyRequest"
+   },
+   "IdentityVerifyResponse": {
+    "properties": {
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "match": {
+      "type": "boolean",
+      "title": "Match"
+     },
+     "score": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Score"
+     },
+     "face_count": {
+      "type": "integer",
+      "title": "Face Count",
+      "default": 0
+     },
+     "message": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Message"
+     }
+    },
+    "type": "object",
+    "required": [
+     "status",
+     "match"
+    ],
+    "title": "IdentityVerifyResponse"
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Location"
+     },
+     "msg": {
+      "type": "string",
+      "title": "Message"
+     },
+     "type": {
+      "type": "string",
+      "title": "Error Type"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "ctx": {
+      "type": "object",
+      "title": "Context"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError"
+   }
+  }
+ }
+}

@@ -1,0 +1,101 @@
+{
+  "generated_at": "2026-12-28 00:49:21",
+  "environment": {
+    "machine": "arm64",
+    "processor": "arm",
+    "os": "Darwin 27.2.0",
+    "cpu_count": 10,
+    "python": "3.12.16",
+    "opencv": "5.1.0",
+    "onnxruntime": "1.32.0",
+    "execution_provider": "CPUExecutionProvider"
+  },
+  "setup": {
+    "runs": 3,
+    "frames_per_run": 300,
+    "warmup_frames": 20,
+    "frame": "640x480 JPEG q82, base64 data URL (same as the browser)",
+    "avg_payload_kb": 20.7,
+    "aggregation": "median across runs of each percentile"
+  },
+  "stages_ms": {
+    "decode": {
+      "mean_ms": 0.39,
+      "p50_ms": 0.39,
+      "p95_ms": 0.42,
+      "p99_ms": 0.44,
+      "n_per_run": 300
+    },
+    "haar_detect": {
+      "mean_ms": 5.39,
+      "p50_ms": 5.38,
+      "p95_ms": 6.34,
+      "p99_ms": 6.79,
+      "n_per_run": 300
+    },
+    "head_pose_onnx": {
+      "mean_ms": 3.07,
+      "p50_ms": 3.04,
+      "p95_ms": 3.22,
+      "p99_ms": 3.51,
+      "n_per_run": 276
+    },
+    "alert_rules": {
+      "mean_ms": 0.0,
+      "p50_ms": 0.0,
+      "p95_ms": 0.0,
+      "p99_ms": 0.0,
+      "n_per_run": 300
+    },
+    "analyze_frame_e2e": {
+      "mean_ms": 13.48,
+      "p50_ms": 13.91,
+      "p95_ms": 15.2,
+      "p99_ms": 16.68,
+      "n_per_run": 300
+    },
+    "yunet_detect": {
+      "mean_ms": 5.83,
+      "p50_ms": 5.9,
+      "p95_ms": 6.75,
+      "p99_ms": 7.51,
+      "n_per_run": 300
+    },
+    "sface_embed": {
+      "mean_ms": 4.24,
+      "p50_ms": 4.16,
+      "p95_ms": 5.1,
+      "p99_ms": 5.63,
+      "n_per_run": 300
+    }
+  },
+  "raw_onnx_head_pose": {
+    "batch_1": {
+      "n": 100,
+      "mean_ms": 2.59,
+      "p50_ms": 2.55,
+      "p95_ms": 2.83,
+      "p99_ms": 2.86,
+      "per_image_p50_ms": 2.55
+    },
+    "batch_8": {
+      "n": 100,
+      "mean_ms": 24.07,
+      "p50_ms": 24.03,
+      "p95_ms": 24.59,
+      "p99_ms": 24.63,
+      "per_image_p50_ms": 3.0
+    }
+  },
+  "capacity_estimate": {
+    "frames_per_second_single_worker": 74.2,
+    "frame_interval_s (browser)": 2.5,
+    "concurrent_candidates_per_worker": 185,
+    "realtime_budget_used_pct (p95 / interval)": 0.61
+  },
+  "model_sizes_mb": {
+    "head_pose (onnx + external weights)": 9.17,
+    "yunet": 0.23,
+    "sface": 38.7
+  }
+}

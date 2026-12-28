@@ -49,9 +49,7 @@ ml-service/training/weights/*.pt
 !ml-service/app/model/best_head_pose.onnx*
 !ml-service/app/model/head_pose.onnx*
 
-# Ignore docs everywhere per project requirement
-docs/
-**/docs/
+# Project docs live in /docs and ARE tracked; private notes stay ignored
 **/instructions/
 **/instruction/
 ml-service/AcademiQ_ML/
@@ -70,3 +68,14 @@ ml-service/AcademiQ_ML/
 
 uploads/
 
+
+# Benchmark / test caches (results in bench/results ARE tracked)
+.pytest_cache/
+.coverage
+htmlcov/
+scikit_learn_data/
+.venv-*/
+
+# Example env files are documentation and ARE tracked
+!.env.example
+!**/.env.example

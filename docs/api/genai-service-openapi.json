@@ -1,0 +1,542 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "PrepEz GenAI Service",
+  "description": "LLM grading + question generation microservice",
+  "version": "1.0.0"
+ },
+ "paths": {
+  "/grade": {
+   "post": {
+    "tags": [
+     "grading"
+    ],
+    "summary": "Grade",
+    "operationId": "grade_grade_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/GradeRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GradeResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/generate-questions": {
+   "post": {
+    "tags": [
+     "generation"
+    ],
+    "summary": "Generate",
+    "operationId": "generate_generate_questions_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/GenerateRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GenerateResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/extract-pdf": {
+   "post": {
+    "tags": [
+     "pdf"
+    ],
+    "summary": "Extract",
+    "operationId": "extract_extract_pdf_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ExtractPDFRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ExtractPDFResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/health": {
+   "get": {
+    "summary": "Health",
+    "operationId": "health_health_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "CitationHighlights": {
+    "properties": {
+     "earned_marks": {
+      "items": {
+       "$ref": "#/components/schemas/CitationItem"
+      },
+      "type": "array",
+      "title": "Earned Marks",
+      "default": []
+     },
+     "lost_marks": {
+      "items": {
+       "$ref": "#/components/schemas/CitationItem"
+      },
+      "type": "array",
+      "title": "Lost Marks",
+      "default": []
+     }
+    },
+    "type": "object",
+    "title": "CitationHighlights"
+   },
+   "CitationItem": {
+    "properties": {
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "reason": {
+      "type": "string",
+      "title": "Reason"
+     },
+     "marks": {
+      "type": "number",
+      "title": "Marks"
+     }
+    },
+    "type": "object",
+    "required": [
+     "text",
+     "reason",
+     "marks"
+    ],
+    "title": "CitationItem"
+   },
+   "ExtractPDFRequest": {
+    "properties": {
+     "file_bytes": {
+      "type": "string",
+      "title": "File Bytes"
+     }
+    },
+    "type": "object",
+    "required": [
+     "file_bytes"
+    ],
+    "title": "ExtractPDFRequest"
+   },
+   "ExtractPDFResponse": {
+    "properties": {
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "page_count": {
+      "type": "integer",
+      "title": "Page Count"
+     },
+     "extraction_method": {
+      "type": "string",
+      "title": "Extraction Method"
+     },
+     "char_count": {
+      "type": "integer",
+      "title": "Char Count"
+     }
+    },
+    "type": "object",
+    "required": [
+     "text",
+     "page_count",
+     "extraction_method",
+     "char_count"
+    ],
+    "title": "ExtractPDFResponse"
+   },
+   "GenerateRequest": {
+    "properties": {
+     "content": {
+      "type": "string",
+      "title": "Content"
+     },
+     "mcq_count": {
+      "type": "integer",
+      "maximum": 20.0,
+      "minimum": 0.0,
+      "title": "Mcq Count",
+      "default": 5
+     },
+     "msq_count": {
+      "type": "integer",
+      "maximum": 20.0,
+      "minimum": 0.0,
+      "title": "Msq Count",
+      "default": 3
+     },
+     "text_count": {
+      "type": "integer",
+      "maximum": 10.0,
+      "minimum": 0.0,
+      "title": "Text Count",
+      "default": 2
+     },
+     "difficulty_hint": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Difficulty Hint"
+     }
+    },
+    "type": "object",
+    "required": [
+     "content"
+    ],
+    "title": "GenerateRequest"
+   },
+   "GenerateResponse": {
+    "properties": {
+     "questions": {
+      "items": {
+       "$ref": "#/components/schemas/GeneratedQuestion"
+      },
+      "type": "array",
+      "title": "Questions"
+     },
+     "generated_count": {
+      "type": "integer",
+      "title": "Generated Count"
+     },
+     "skipped_count": {
+      "type": "integer",
+      "title": "Skipped Count"
+     }
+    },
+    "type": "object",
+    "required": [
+     "questions",
+     "generated_count",
+     "skipped_count"
+    ],
+    "title": "GenerateResponse"
+   },
+   "GeneratedQuestion": {
+    "properties": {
+     "type": {
+      "type": "string",
+      "title": "Type"
+     },
+     "question_text": {
+      "type": "string",
+      "title": "Question Text"
+     },
+     "marks": {
+      "type": "number",
+      "title": "Marks"
+     },
+     "difficulty_level": {
+      "type": "integer",
+      "title": "Difficulty Level"
+     },
+     "options": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/QuestionOption"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Options"
+     },
+     "reference_answer": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reference Answer"
+     }
+    },
+    "type": "object",
+    "required": [
+     "type",
+     "question_text",
+     "marks",
+     "difficulty_level"
+    ],
+    "title": "GeneratedQuestion"
+   },
+   "GradeRequest": {
+    "properties": {
+     "question": {
+      "type": "string",
+      "title": "Question"
+     },
+     "student_answer": {
+      "type": "string",
+      "title": "Student Answer"
+     },
+     "reference_answer": {
+      "type": "string",
+      "title": "Reference Answer"
+     },
+     "max_marks": {
+      "type": "number",
+      "title": "Max Marks"
+     },
+     "grading_rubric": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Grading Rubric"
+     }
+    },
+    "type": "object",
+    "required": [
+     "question",
+     "student_answer",
+     "reference_answer",
+     "max_marks"
+    ],
+    "title": "GradeRequest"
+   },
+   "GradeResponse": {
+    "properties": {
+     "marks_awarded": {
+      "type": "number",
+      "title": "Marks Awarded"
+     },
+     "percentage": {
+      "type": "number",
+      "title": "Percentage"
+     },
+     "overall_feedback": {
+      "type": "string",
+      "title": "Overall Feedback"
+     },
+     "citation_highlights": {
+      "$ref": "#/components/schemas/CitationHighlights"
+     },
+     "rubric_breakdown": {
+      "$ref": "#/components/schemas/RubricBreakdown"
+     }
+    },
+    "type": "object",
+    "required": [
+     "marks_awarded",
+     "percentage",
+     "overall_feedback",
+     "citation_highlights",
+     "rubric_breakdown"
+    ],
+    "title": "GradeResponse"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "type": "array",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "title": "HTTPValidationError"
+   },
+   "QuestionOption": {
+    "properties": {
+     "option_text": {
+      "type": "string",
+      "title": "Option Text"
+     },
+     "is_correct": {
+      "type": "boolean",
+      "title": "Is Correct"
+     }
+    },
+    "type": "object",
+    "required": [
+     "option_text",
+     "is_correct"
+    ],
+    "title": "QuestionOption"
+   },
+   "RubricBreakdown": {
+    "properties": {
+     "conceptual_accuracy": {
+      "$ref": "#/components/schemas/RubricScore"
+     },
+     "completeness": {
+      "$ref": "#/components/schemas/RubricScore"
+     },
+     "clarity": {
+      "$ref": "#/components/schemas/RubricScore"
+     }
+    },
+    "type": "object",
+    "required": [
+     "conceptual_accuracy",
+     "completeness",
+     "clarity"
+    ],
+    "title": "RubricBreakdown"
+   },
+   "RubricScore": {
+    "properties": {
+     "score": {
+      "type": "number",
+      "title": "Score"
+     },
+     "comment": {
+      "type": "string",
+      "title": "Comment"
+     }
+    },
+    "type": "object",
+    "required": [
+     "score",
+     "comment"
+    ],
+    "title": "RubricScore"
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Location"
+     },
+     "msg": {
+      "type": "string",
+      "title": "Message"
+     },
+     "type": {
+      "type": "string",
+      "title": "Error Type"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "ctx": {
+      "type": "object",
+      "title": "Context"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError"
+   }
+  }
+ }
+}

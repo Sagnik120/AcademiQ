@@ -1,0 +1,8 @@
+{
+  "generated_at": "2026-12-28",
+  "note": "Line coverage. Backend E2E coverage = backend run under `coverage run -m uvicorn` while bench/api/e2e_flow.py drives it, then combined with the unit run.",
+  "backend-main": {"tests": 46, "unit_only_pct": 29, "e2e_only_pct": 57, "unit_plus_e2e_pct": 64, "proctor_service_unit_pct": 86},
+  "ml-service": {"tests": 30, "unit_pct": 65, "alert_classifier_pct": 100},
+  "genai-service": {"tests_offline": 16, "unit_pct": 89, "llm": "stubbed, no API key"},
+  "baseline_before_this_work": {"backend-main": {"tests": 41, "unit_pct": 28}, "ml-service": {"tests": 13, "unit_pct": 63}, "genai-service": {"offline_tests": 0, "note": "4 scripts that call the live Gemini API"}}
+}

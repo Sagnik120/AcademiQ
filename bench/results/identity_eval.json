@@ -1,0 +1,61 @@
+{
+  "generated_at": "2026-12-28 00:48:17",
+  "environment": {
+    "machine": "arm64",
+    "processor": "arm",
+    "os": "Darwin 27.2.0",
+    "cpu_count": 10,
+    "python": "3.12.16",
+    "opencv": "5.1.0",
+    "onnxruntime": "1.32.0",
+    "execution_provider": "CPUExecutionProvider"
+  },
+  "dataset": "LFW pairs, test split (scikit-learn fetch_lfw_pairs), 250x250 colour",
+  "identity_verification_centre_crop": {
+    "pairs_total": 1000,
+    "pairs_scored": 979,
+    "pairs_rejected_by_quality_gate": 21,
+    "threshold": 0.363,
+    "accuracy_at_threshold": 0.9908,
+    "tar_at_threshold": 0.9837,
+    "far_at_threshold": 0.002,
+    "roc_auc": 0.9972,
+    "eer": 0.0092,
+    "tar_at_far_1pct": 0.9878,
+    "tar_at_far_0_1pct": 0.9816,
+    "best_threshold_on_this_set": 0.36,
+    "accuracy_at_best_threshold": 0.9918,
+    "mean_score_same": 0.6585,
+    "mean_score_diff": 0.0771
+  },
+  "identity_verification_full_photo": {
+    "pairs_total": 1000,
+    "pairs_scored": 772,
+    "pairs_rejected_by_quality_gate": 228,
+    "threshold": 0.363,
+    "accuracy_at_threshold": 0.9909,
+    "tar_at_threshold": 0.9813,
+    "far_at_threshold": 0.0,
+    "roc_auc": 0.9975,
+    "eer": 0.0168,
+    "tar_at_far_1pct": 0.984,
+    "tar_at_far_0_1pct": 0.9813,
+    "best_threshold_on_this_set": 0.372,
+    "accuracy_at_best_threshold": 0.9909,
+    "mean_score_same": 0.6681,
+    "mean_score_diff": 0.0807
+  },
+  "face_presence_detection": {
+    "frames": 2000,
+    "haar_cascade (live proctoring)": {
+      "exactly_one_face": 0.9435,
+      "missed (false 'absent')": 0.01,
+      "extra faces (false 'multiple_face')": 0.0465
+    },
+    "yunet (check-in / identity)": {
+      "exactly_one_face": 0.992,
+      "missed (false 'absent')": 0.0,
+      "extra faces (false 'multiple_face')": 0.008
+    }
+  }
+}
